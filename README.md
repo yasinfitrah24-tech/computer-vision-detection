@@ -33,6 +33,48 @@ A small interactive project: hands define a region, raised fingers
 select real-time filters (pixelate, thermal, edge, cartoon),
 composited with alpha blending. Explores the sense → decide → act loop.
 
+## Project: Human Tracking (MVP)
+
+The first step toward a person-following robot: detect one person and
+decide *where* they are and *how far*, using only a webcam. This is the
+**sense → decide** half of a robot control loop (the **act** half needs
+hardware, and comes later).
+
+### MVP v0.1 — scope
+
+**In scope (this is "enough"):**
+- Detect a single person (reusing the pose / bounding-box detector)
+- Compute the box center → classify horizontal position: `LEFT` / `CENTER` / `RIGHT`
+- Compute the box height → classify distance: `NEAR` / `FAR`
+- Overlay the decision as text + draw the center point for visual debugging
+
+**Out of scope (deliberately excluded):**
+- Multiple people
+- Re-identification (recognizing the same person after they leave frame)
+- Motor / robot control
+- Recording, fancy UI, filters
+
+### How the decision works
+
+Positions use **ratios of the frame**, not fixed pixels, so it works at
+any resolution:
+
+| Signal | Rule | Result |
+|--------|------|--------|
+| center x < 33% width | left third | `LEFT` |
+| center x > 66% width | right third | `RIGHT` |
+| otherwise | middle | `CENTER` |
+| box height > 60% frame height | large box = close | `NEAR` |
+| otherwise | | `FAR` |
+
+Height (not width) is used for distance because body height stays stable
+while arm movements change width. The thresholds (33%, 60%) are tunable.
+
+### Roadmap
+- **v0.1** — position + distance from a webcam *(current)*
+- **v0.2** — smooth the signal over time (reduce jitter)
+- **Later** — connect to hardware for actual following
+
 ## Setup
 
 ```bash
